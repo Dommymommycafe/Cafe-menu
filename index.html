@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#170d10">
+  <title>Café of Mama</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Café of Mama home"><span class="brand-mark">CM</span><span>CAFÉ <i>OF MAMA</i></span></a>
+    <button class="icon-button" id="resetBtn" type="button" title="Start over" aria-label="Start over">↺</button>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">A LITTLE PLACE TO UNWIND</p>
+      <h1>Welcome to <em>our café.</em></h1>
+      <p class="intro-copy">Settle in, make your selections and create your own café visit.</p>
+    </section>
+
+    <nav class="steps" aria-label="Your progress">
+      <span class="step active" data-step="welcome">01 <small>Welcome</small></span>
+      <span class="step" data-step="collection">02 <small>Collection</small></span>
+      <span class="step" data-step="menu">03 <small>Menu</small></span>
+      <span class="step" data-step="summary">04 <small>Summary</small></span>
+    </nav>
+
+    <section class="panel" id="app" aria-live="polite"></section>
+    <footer><span>CAFÉ OF MAMA</span><span>TAKE YOUR TIME · ENJOY YOUR VISIT</span></footer>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
