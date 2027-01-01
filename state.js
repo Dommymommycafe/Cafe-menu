@@ -4,11 +4,15 @@
     name: "",
     mood: "",
     modelCategory: "",
+    modelName: "",
     path: "",
     fightType: "",
     location: "",
     collection: "",
     items: [],
+    secretItems: [],
+    wordleGuesses: [],
+    secretUnlocked: false,
     secretVisited: false,
     payment: "At the counter"
   });
