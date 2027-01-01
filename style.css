@@ -319,7 +319,7 @@ footer {
 }
 .model-carousel {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, .8fr);
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.6fr) minmax(0, .7fr);
   align-items: center;
   gap: clamp(4px, 2vw, 14px);
   max-width: 660px;
@@ -384,6 +384,7 @@ footer {
   border-radius: 8px;
   background: #090309;
 }
+.model-card-center .model-image { aspect-ratio: 2 / 3; }
 .model-image img { width: 100%; height: 100%; object-fit: cover; }
 .model-placeholder { color: var(--pink-light) !important; font: 500 46px "Playfair Display", serif !important; }
 .loading-message,.load-error,.selection-count {
@@ -528,7 +529,7 @@ footer {
   .grid,.menu-list { grid-template-columns: 1fr 1fr; }
   .choice { min-height: 96px; padding: 14px; }
   .choice strong { font-size: 17px; }
-  .model-carousel { grid-template-columns: minmax(0, .78fr) minmax(0, 1.1fr) minmax(0, .78fr); gap: 0; }
+  .model-carousel { grid-template-columns: minmax(0, .7fr) minmax(0, 1.6fr) minmax(0, .7fr); gap: 0; }
   .model-card { padding: 5px; }
   .model-card strong { font-size: 14px; }
   .panel { padding: 22px 16px; }
