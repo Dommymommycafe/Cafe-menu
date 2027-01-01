@@ -295,9 +295,64 @@ footer {
   letter-spacing: 1.5px;
 }
 
-.model-grid { align-items: stretch; }
-.model-card { padding: 10px; text-align: center; }
-.model-card strong { margin: 12px 0 4px; }
+.model-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin: 0 auto 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.carousel-arrow {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #10050dcc;
+  color: var(--pink-light);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.model-carousel {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, .8fr);
+  align-items: center;
+  gap: clamp(4px, 2vw, 14px);
+  max-width: 660px;
+  margin: auto;
+  touch-action: pan-y;
+  user-select: none;
+}
+.model-card {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(140deg, #250d20, #100710);
+  color: var(--cream);
+  text-align: center;
+  cursor: pointer;
+  transition: transform .2s, opacity .2s, border-color .2s, box-shadow .2s;
+}
+.model-card-side { opacity: .68; transform: scale(.88); }
+.model-card-center {
+  z-index: 1;
+  border-color: var(--pink-light);
+  background: linear-gradient(140deg, #421035, #1d0919);
+  box-shadow: inset 0 0 0 1px #ff8cda55, 0 0 18px #ff2eae55;
+}
+.model-card strong {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 12px 0 4px;
+  font: 500 17px "Playfair Display", serif;
+}
+.model-selection { margin: 14px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+.model-selection strong { color: var(--pink-light); }
 .model-image {
   display: grid !important;
   overflow: hidden;
@@ -447,6 +502,10 @@ footer {
   .grid,.menu-list { grid-template-columns: 1fr 1fr; }
   .choice { min-height: 96px; padding: 14px; }
   .choice strong { font-size: 17px; }
+  .model-carousel { grid-template-columns: minmax(0, .78fr) minmax(0, 1.1fr) minmax(0, .78fr); gap: 0; }
+  .model-card { padding: 5px; }
+  .model-card-side { transform: scale(.82); }
+  .model-card strong { font-size: 14px; }
   .panel { padding: 22px 16px; }
   .wordle-board { max-width: 100%; }
   .wordle-row { gap: 6px; }

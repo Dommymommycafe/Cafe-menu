@@ -18,6 +18,9 @@
   let wordleReturnPage = "menu";
   let modelRequest = 0;
   let modelTreeRequest;
+  let modelCarouselModels = [];
+  let modelCarouselIndex = 0;
+  let modelSwipeStartX = null;
   let wordleMessage = "";
   let wordleCluesChecked = false;
   let passwordAttempt = "";
@@ -262,10 +265,36 @@
     return `https://raw.githubusercontent.com/${repository}/${branch}/${encodedPath}`;
   }
 
+  function modelCarouselMarkup() {
+    const positions = [
+      {offset: -1, className: "model-card-side model-card-left"},
+      {offset: 0, className: "model-card-center"},
+      {offset: 1, className: "model-card-side model-card-right"}
+    ];
+    return positions.map(({offset, className}) => {
+      const index = (modelCarouselIndex + offset + modelCarouselModels.length) % modelCarouselModels.length;
+      const model = modelCarouselModels[index];
+      const selected = offset === 0;
+      return `<button type="button" class="model-card ${className}" data-model-index="${index}" aria-label="${selected ? `Selected: ${esc(model.name)}` : `Show ${esc(model.name)}`}" aria-pressed="${selected}">
+        <span class="model-image">${model.image ? `<img src="${esc(model.image)}" alt="${esc(model.name)}" loading="lazy">` : `<span class="model-placeholder" aria-hidden="true">♡</span>`}</span>
+        <strong>${esc(model.name)}</strong>
+      </button>`;
+    }).join("");
+  }
+
+  function updateModelCarousel() {
+    const carousel = app.querySelector("#modelCarousel");
+    const selectedModel = app.querySelector("#selectedModelName");
+    if (!carousel || !selectedModel) return;
+    carousel.innerHTML = modelCarouselMarkup();
+    selectedModel.textContent = modelCarouselModels[modelCarouselIndex].name;
+    app.querySelector("#modelPosition").textContent = `${modelCarouselIndex + 1} of ${modelCarouselModels.length}`;
+  }
+
   async function renderModels(current) {
     const requestId = ++modelRequest;
     const categoryPath = `assets/${slug(current.modelCategory)}/`;
-    app.innerHTML = `${heading("YOUR MODEL", `Choose your ${current.modelCategory} model`, "Pick one of the three models. Add a pic1 image to its folder to show it here.")}
+    app.innerHTML = `${heading("YOUR MODEL", `Choose your ${current.modelCategory} model`, "Swipe through the models and continue with the one in front.")}
       <p class="loading-message" role="status">Loading models…</p>
       ${actions(button("BACK", "backCategory", true))}`;
     try {
@@ -285,14 +314,19 @@
         return {name, image: image ? rawImageUrl(image.path) : ""};
       });
       if (requestId !== modelRequest || page !== "models") return;
-      app.innerHTML = `${heading("YOUR MODEL", `Choose your ${current.modelCategory} model`, "Pick one of the three models. Add a pic1 image to its folder to show it here.")}
-        <div class="grid model-grid">
-          ${models.map(model => `<button class="choice model-card ${current.modelName === model.name ? "selected" : ""}" data-model="${esc(model.name)}" aria-pressed="${current.modelName === model.name}">
-            <span class="model-image">${model.image ? `<img src="${esc(model.image)}" alt="" loading="lazy">` : `<span class="model-placeholder" aria-hidden="true">♡</span>`}</span>
-            <strong>${esc(model.name)}</strong>
-          </button>`).join("")}
+      modelCarouselModels = models;
+      const savedModelIndex = models.findIndex(model => model.name === current.modelName);
+      modelCarouselIndex = savedModelIndex < 0 ? 0 : savedModelIndex;
+      app.innerHTML = `${heading("YOUR MODEL", `Choose your ${current.modelCategory} model`, "Swipe through the models and continue with the one in front.")}
+        <div class="model-carousel-controls">
+          <button type="button" class="carousel-arrow" data-model-step="-1" aria-label="Previous model">‹</button>
+          <span id="modelPosition" aria-live="polite"></span>
+          <button type="button" class="carousel-arrow" data-model-step="1" aria-label="Next model">›</button>
         </div>
-        ${actions(button("BACK", "backCategory", true))}`;
+        <div class="model-carousel" id="modelCarousel" aria-label="Swipe to browse models">${modelCarouselMarkup()}</div>
+        <p class="model-selection">Selected: <strong id="selectedModelName"></strong></p>
+        ${actions(button("BACK", "backCategory", true), button("CONTINUE", "continueModel"))}`;
+      updateModelCarousel();
     } catch (error) {
       if (requestId !== modelRequest || page !== "models") return;
       app.innerHTML = `${heading("YOUR MODEL", `Choose your ${current.modelCategory} model`, "Models could not be loaded.")}
@@ -338,11 +372,17 @@
       return;
     }
 
-    const model = event.target.closest("[data-model]");
-    if (model) {
-      state.set("modelName", model.dataset.model);
-      page = "path";
-      render();
+    const modelCard = event.target.closest("[data-model-index]");
+    if (modelCard) {
+      modelCarouselIndex = Number(modelCard.dataset.modelIndex);
+      updateModelCarousel();
+      return;
+    }
+
+    const modelStep = event.target.closest("[data-model-step]");
+    if (modelStep) {
+      modelCarouselIndex = (modelCarouselIndex + Number(modelStep.dataset.modelStep) + modelCarouselModels.length) % modelCarouselModels.length;
+      updateModelCarousel();
       return;
     }
 
@@ -379,6 +419,10 @@
       case "backCategory": page = "model"; break;
       case "backModels": page = "models"; break;
       case "retryModels": renderModels(state.get()); return;
+      case "continueModel":
+        state.set("modelName", modelCarouselModels[modelCarouselIndex].name);
+        page = "path";
+        break;
       case "chooseFight": state.set("path", "fight"); page = "fightType"; break;
       case "chooseServe": state.set("path", "serve"); page = "collection"; break;
       case "backPath": page = "path"; break;
@@ -429,6 +473,21 @@
     }
     render();
   });
+
+  app.addEventListener("pointerdown", event => {
+    if (event.target.closest("#modelCarousel")) modelSwipeStartX = event.clientX;
+  });
+
+  app.addEventListener("pointerup", event => {
+    if (modelSwipeStartX === null) return;
+    const delta = event.clientX - modelSwipeStartX;
+    modelSwipeStartX = null;
+    if (Math.abs(delta) < 40 || !modelCarouselModels.length) return;
+    modelCarouselIndex = (modelCarouselIndex + (delta < 0 ? 1 : -1) + modelCarouselModels.length) % modelCarouselModels.length;
+    updateModelCarousel();
+  });
+
+  app.addEventListener("pointercancel", () => { modelSwipeStartX = null; });
 
   app.addEventListener("input", event => {
     if (event.target.matches("[data-clue-letter]")) {
