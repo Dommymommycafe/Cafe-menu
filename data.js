@@ -1,5 +1,15 @@
-/* Editable café content. All options are ordinary, non-adult café choices. */
+/* Edit the chooser options and café menu here. */
 window.CAFE_DATA = {
+  moods: ["Sweet", "Mischievous", "Ruthless"],
+  modelCategories: [
+    "Blond", "Brunette", "Redhead", "Muscle", "Skinny",
+    "Big Proportions", "Extra", "Cute", "Clown", "Anime"
+  ],
+  fightTypes: [
+    "Submission", "Boxing", "KO", "Deathbattle",
+    "Vore", "Catfight", "Picfight", "S*x Fight"
+  ],
+  locations: ["Ring", "Mat", "Locker room + showers", "Bedroom", "Pool"],
   collections: [
     ["Coffee Bar","Espresso, iced coffee and warm favourites."],
     ["Tea Room","Classic teas and calming blends."],

@@ -1,6 +1,17 @@
 (() => {
   const KEY = "cafeOfMamaState_v1";
-  const blank = () => ({name:"", collection:"", items:[], secretVisited:false, payment:"At the counter"});
+  const blank = () => ({
+    name: "",
+    mood: "",
+    modelCategory: "",
+    path: "",
+    fightType: "",
+    location: "",
+    collection: "",
+    items: [],
+    secretVisited: false,
+    payment: "At the counter"
+  });
   let state = blank();
   try { state = {...blank(), ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch {}
   const save = () => localStorage.setItem(KEY, JSON.stringify(state));

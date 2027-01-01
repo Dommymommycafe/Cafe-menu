@@ -1,21 +1,24 @@
-# Café of Mama — starter website
+# Café of Mama
 
-A mobile-first, static café menu experience built with plain HTML, CSS and JavaScript.
+A mobile-first, static experience built with plain HTML, CSS and JavaScript.
 
 ## Run it
 Open `index.html` in a browser, or publish the contents of this folder to the root of a GitHub Pages repository.
 
 ## Included
-- Guest name and welcome screen
+- Guest name and mood selection
+- Model-category selection
+- Fight or serve branch
+- Fight-style and location choices
 - Ten editable café collections
-- Select multiple menu items
+- Café menu with multiple item selection
 - Secret-menu placeholder
-- Summary and payment preference (demo only; no payment processing)
+- Visit summary and payment preference for the café menu (demo only; no payment processing)
 - Local browser saving via `localStorage`
 - Responsive layout for phones and desktop
 
-## Edit the menu
-Change `collections` and `menu` in `js/data.js`. Each menu entry is `[item name, collection name]`.
+## Edit the choices
+Change `moods`, `modelCategories`, `fightTypes`, `locations`, `collections`, and `menu` in `data.js`. Each menu entry is `[item name, collection name]`.
 
 ## Notes
-This build uses a fresh, non-sexual café theme and does not include the model-gallery photos or reference screens from the supplied archive. It does not collect personal data or process payments.
+This is a demo selection flow. It stores selections in the browser's `localStorage` and does not collect personal data or process payments.
