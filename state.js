@@ -11,8 +11,9 @@
     collection: "",
     items: [],
     secretItems: [],
-    wordleGuesses: [],
-    secretUnlocked: false,
+    wordleAnswers: Array(6).fill(""),
+    wordleCluesSolved: false,
+    secretCodeVerified: false,
     secretVisited: false,
     payment: "At the counter"
   });

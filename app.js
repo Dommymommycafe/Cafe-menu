@@ -4,13 +4,23 @@
   const data = window.CAFE_DATA;
   const repository = "Dommymommycafe/Cafe-menu";
   const branch = "main";
-  const secretWord = "MODEL";
+  const secretPassword = "MOMMYY";
+  const passwordClues = [
+    {prompt: "What do you call someone who fixes cars?", answer: "MECHANIC", selected: 0},
+    {prompt: "What is a person who treats sick people called?", answer: "DOCTOR", selected: 4},
+    {prompt: "What do you use to take pictures?", answer: "CAMERA", selected: 2},
+    {prompt: "What do you call someone who delivers letters?", answer: "POSTMAN", selected: 4},
+    {prompt: "What colour is a lemon?", answer: "YELLOW", selected: 0},
+    {prompt: "What is another word for happiness?", answer: "JOY", selected: 2}
+  ];
   let page = "welcome";
   let payoutReturnPage = "menu";
   let wordleReturnPage = "menu";
   let modelRequest = 0;
   let modelTreeRequest;
   let wordleMessage = "";
+  let wordleCluesChecked = false;
+  let passwordAttempt = "";
   let secretMenuMessage = "";
 
   const esc = value => String(value).replace(/[&<>"']/g, char => ({
@@ -149,34 +159,29 @@
         </section>
       </div>`;
     } else if (page === "wordle") {
-      const guesses = current.wordleGuesses || [];
-      const solved = current.secretUnlocked;
-      const finished = solved || guesses.length >= 6;
-      app.innerHTML = `${heading("A LITTLE PUZZLE", "Unlock the secret menu", "Guess the five-letter password in six tries. Green is the right letter and place; gold is in the word, but in another place.")}
-        <div class="wordle-board" aria-label="Your guesses">
-          ${guesses.map(guess => wordleRow(guess)).join("")}
+      const answers = current.wordleAnswers || [];
+      const cluesSolved = current.wordleCluesSolved;
+      app.innerHTML = `${heading("THE SECRET PASSWORD", "Solve the clues", "Fill in each answer. The pink letters spell the password.")}
+        <div class="wordle-layout">
+          <div class="wordle-board" role="group" aria-label="Clue answer letters">
+            ${passwordClues.map((clue, index) => passwordClueRow(index, clue, answers[index] || "", cluesSolved)).join("")}
+          </div>
+          <aside class="wordle-clues" aria-label="Password clues">
+            <h3>CLUES</h3>
+            <ol>${passwordClues.map(clue => `<li>${esc(clue.prompt)}</li>`).join("")}</ol>
+          </aside>
         </div>
-        ${solved
-          ? `<p class="wordle-message success">Password found: <strong>${secretWord}</strong>. The secret menu is unlocked!</p>`
-          : finished
-            ? `<p class="wordle-message">No tries left. The password was <strong>${secretWord}</strong>.</p>`
-            : `<div class="field wordle-field">
-                <label for="wordleGuess">Your 5-letter guess</label>
-                <input id="wordleGuess" maxlength="5" minlength="5" pattern="[A-Za-z]{5}" autocomplete="off" autocapitalize="characters" aria-describedby="wordleMessage">
-              </div>
-              <p class="wordle-message" id="wordleMessage">${esc(wordleMessage || `${6 - guesses.length} guesses remaining.`)}</p>
-              ${actions(button("SUBMIT GUESS", "submitGuess", false, true))}`}
-        ${finished && !solved ? actions(button("TRY AGAIN", "resetWordle", true)) : ""}
-        ${solved ? actions(button("OPEN SECRET MENU", "enterSecret")) : ""}
+        <p class="wordle-message ${wordleMessage ? "error" : ""}" id="wordleMessage" role="status">${esc(wordleMessage || (cluesSolved ? "Enter the six pink letters below to open the secret menu." : "Solve all six clues to reveal the password."))}</p>
+        ${cluesSolved ? `
+          <div class="wordle-gate">
+            <p class="password-reveal">Your secret word: <strong>${secretPassword}</strong></p>
+            <div class="field wordle-field">
+              <label for="secretPasswordInput">Enter the secret password</label>
+              <input id="secretPasswordInput" maxlength="6" value="${esc(passwordAttempt)}" autocomplete="off" autocapitalize="characters" aria-describedby="wordleMessage">
+            </div>
+            ${actions(button("UNLOCK SECRET MENU", "submitPassword", false, passwordAttempt.length !== 6))}
+          </div>` : actions(button("CHECK MY CLUES", "checkClues"))}
         ${actions(button("BACK", "backFromWordle", true))}`;
-      const guessInput = document.getElementById("wordleGuess");
-      if (guessInput) {
-        guessInput.focus();
-        guessInput.addEventListener("input", () => {
-          guessInput.value = guessInput.value.replace(/[^a-z]/gi, "").toUpperCase().slice(0, 5);
-          app.querySelector('[data-action="submitGuess"]').disabled = guessInput.value.length !== 5;
-        });
-      }
     } else if (page === "secret") {
       app.innerHTML = `${heading("A LITTLE EXTRA", "The secret menu", "Choose up to three items.")}
         <p class="selection-count">${current.secretItems.length} of 3 selected</p>
@@ -223,26 +228,16 @@
     }
   }
 
-  function wordleRow(guess) {
-    const letters = guess.split("");
-    const marks = Array(5).fill("absent");
-    const remaining = {};
-    for (const letter of secretWord) remaining[letter] = (remaining[letter] || 0) + 1;
-    letters.forEach((letter, index) => {
-      if (letter === secretWord[index]) {
-        marks[index] = "correct";
-        remaining[letter]--;
-      }
-    });
-    letters.forEach((letter, index) => {
-      if (marks[index] === "correct") return;
-      if (remaining[letter] > 0) {
-        marks[index] = "present";
-        remaining[letter]--;
-      }
-    });
-    return `<div class="wordle-row">${letters.map((letter, index) =>
-      `<span class="wordle-tile ${marks[index]}">${esc(letter)}</span>`).join("")}</div>`;
+  function passwordClueRow(index, clue, value, solved) {
+    const answer = String(value).toUpperCase();
+    const incorrect = wordleCluesChecked && !solved && answer !== clue.answer;
+    const tiles = Array.from({length: 8}, (_, letterIndex) => {
+      if (letterIndex >= clue.answer.length) return '<span class="wordle-tile blocked" aria-hidden="true">×</span>';
+      return `<input class="wordle-tile ${letterIndex === clue.selected ? "password-letter" : ""}" data-clue-row="${index}" data-clue-letter maxlength="1" value="${esc(answer[letterIndex] || "")}" aria-label="Clue ${index + 1}, letter ${letterIndex + 1}" ${solved ? "readonly" : ""} autocomplete="off" autocapitalize="characters">`;
+    }).join("");
+    return `<div class="wordle-row ${incorrect ? "incorrect" : ""}" data-clue-answer="${index}">
+      <span class="wordle-number" aria-hidden="true">${index + 1}</span><div class="wordle-tiles">${tiles}</div>
+    </div>`;
   }
 
   async function githubModelTree() {
@@ -315,7 +310,9 @@
   function openSecret(returnPage) {
     wordleReturnPage = returnPage;
     wordleMessage = "";
-    page = state.get().secretUnlocked ? "secret" : "wordle";
+    wordleCluesChecked = false;
+    passwordAttempt = "";
+    page = state.get().secretCodeVerified ? "secret" : "wordle";
     render();
   }
 
@@ -394,37 +391,79 @@
       case "closePayout": page = payoutReturnPage; break;
       case "secretFromPayout": openSecret(payoutReturnPage); return;
       case "openSecret": openSecret(page); return;
-      case "submitGuess": {
-        const input = document.getElementById("wordleGuess");
-        const guess = input?.value.trim().toUpperCase() || "";
-        if (!/^[A-Z]{5}$/.test(guess)) {
-          wordleMessage = "Enter a five-letter word.";
-          render();
-          return;
-        }
-        const guesses = [...(state.get().wordleGuesses || []), guess];
-        state.set("wordleGuesses", guesses);
-        if (guess === secretWord) {
-          state.set("secretUnlocked", true);
-          wordleMessage = "";
+      case "checkClues": {
+        const answers = state.get().wordleAnswers || [];
+        wordleCluesChecked = true;
+        if (passwordClues.some((clue, index) => (answers[index] || "").length !== clue.answer.length)) {
+          wordleMessage = "Fill in all six clue answers before checking.";
+        } else if (passwordClues.some((clue, index) => answers[index] !== clue.answer)) {
+          wordleMessage = "One or more answers needs another look. Try again!";
         } else {
+          state.set("wordleCluesSolved", true);
           wordleMessage = "";
         }
         render();
         return;
       }
-      case "resetWordle":
-        state.set("wordleGuesses", []);
-        wordleMessage = "";
+      case "submitPassword":
+        if (passwordAttempt === secretPassword) {
+          state.set("secretCodeVerified", true);
+          wordleMessage = "";
+          page = "secret";
+        } else {
+          wordleMessage = "That password doesn't match the pink letters yet.";
+        }
         break;
-      case "enterSecret": page = "secret"; break;
       case "backFromWordle": page = wordleReturnPage; break;
       case "backFromSecret": page = wordleReturnPage; break;
       case "backFromCheckout": page = payoutReturnPage; break;
       case "finish": page = "done"; break;
-      case "restart": state.reset(); secretMenuMessage = ""; wordleMessage = ""; page = "welcome"; break;
+      case "restart":
+        state.reset();
+        secretMenuMessage = "";
+        wordleMessage = "";
+        wordleCluesChecked = false;
+        passwordAttempt = "";
+        page = "welcome";
+        break;
     }
     render();
+  });
+
+  app.addEventListener("input", event => {
+    if (event.target.matches("[data-clue-letter]")) {
+      const input = event.target;
+      input.value = input.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 1);
+      const rowIndex = Number(input.dataset.clueRow);
+      const row = app.querySelector(`[data-clue-answer="${rowIndex}"]`);
+      const rowAnswer = [...row.querySelectorAll("[data-clue-letter]")].map(cell => cell.value).join("");
+      const answers = [...state.get().wordleAnswers];
+      answers[rowIndex] = rowAnswer;
+      state.set("wordleAnswers", answers);
+      row.classList.toggle("incorrect", wordleCluesChecked && rowAnswer !== passwordClues[rowIndex].answer);
+      if (input.value) {
+        const cells = [...row.querySelectorAll("[data-clue-letter]")];
+        cells[cells.indexOf(input) + 1]?.focus();
+      }
+      return;
+    }
+
+    if (event.target.id === "secretPasswordInput") {
+      passwordAttempt = event.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6);
+      event.target.value = passwordAttempt;
+      app.querySelector('[data-action="submitPassword"]').disabled = passwordAttempt.length !== 6;
+    }
+  });
+
+  app.addEventListener("keydown", event => {
+    if (event.target.matches("[data-clue-letter]") && event.key === "Backspace" && !event.target.value) {
+      const cells = [...event.target.closest("[data-clue-answer]").querySelectorAll("[data-clue-letter]")];
+      cells[cells.indexOf(event.target) - 1]?.focus();
+    }
+    if (event.key === "Enter") {
+      const action = event.target.id === "secretPasswordInput" ? "submitPassword" : "checkClues";
+      app.querySelector(`[data-action="${action}"]`)?.click();
+    }
   });
 
   app.addEventListener("change", event => {
@@ -435,6 +474,9 @@
   document.getElementById("resetBtn").addEventListener("click", () => {
     if (confirm("Start a fresh visit? This clears your current selections.")) {
       state.reset();
+      wordleMessage = "";
+      wordleCluesChecked = false;
+      passwordAttempt = "";
       page = "welcome";
       render();
     }

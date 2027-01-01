@@ -13,7 +13,7 @@ Open `index.html` in a browser, or publish the contents of this folder to the ro
 - Fight-style and location choices
 - Ten editable café collections
 - Café menu with multiple item selection
-- Wordle-style secret password and a secret menu with up to three choices
+- Six-clue secret-password puzzle and a secret menu with up to three choices
 - Payout review and payment preference for the café menu (demo only; no payment processing)
 - Local browser saving via `localStorage`
 - Responsive layout for phones and desktop
@@ -24,7 +24,7 @@ Change `moods`, `modelCategories`, `fightTypes`, `locations`, `collections`, and
 ## Add or rename models
 For each model category, add or rename its three model folders under `assets/<category>/`. The site reads the folder names from the public GitHub repository, so those names appear as the choices. Put an image named `pic1.png`, `pic1.jpg`, `pic1.webp`, or another supported image format inside a model folder to show it on the card. The default folders are named `Model 1`, `Model 2`, and `Model 3`.
 
-The secret-menu Wordle answer is `MODEL`. This is a front-end demo only; it is not a secure password gate, and payout does not process payments.
+Solve the six password clues to reveal `MOMMYY`, then enter that password to open the secret menu. This is a front-end demo only; the password is not secure, and payout does not process payments.
 
 ## Notes
 This is a demo selection flow. It stores selections in the browser's `localStorage` and does not collect personal data or process payments.
