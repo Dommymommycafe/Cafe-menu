@@ -324,6 +324,7 @@ footer {
   gap: clamp(4px, 2vw, 14px);
   max-width: 660px;
   margin: auto;
+  perspective: 900px;
   touch-action: pan-y;
   user-select: none;
 }
@@ -338,12 +339,34 @@ footer {
   cursor: pointer;
   transition: transform .2s, opacity .2s, border-color .2s, box-shadow .2s;
 }
-.model-card-side { opacity: .68; transform: scale(.88); }
+.model-card-side { opacity: .62; }
+.model-card-left {
+  transform: perspective(700px) rotateY(16deg) scale(.8) translateX(8%);
+  animation: carousel-enter-left .3s ease both;
+}
+.model-card-right {
+  transform: perspective(700px) rotateY(-16deg) scale(.8) translateX(-8%);
+  animation: carousel-enter-right .3s ease both;
+}
 .model-card-center {
   z-index: 1;
   border-color: var(--pink-light);
   background: linear-gradient(140deg, #421035, #1d0919);
   box-shadow: inset 0 0 0 1px #ff8cda55, 0 0 18px #ff2eae55;
+  transform: translateZ(36px) scale(1.06);
+  animation: carousel-enter-center .3s ease both;
+}
+@keyframes carousel-enter-left {
+  from { opacity: 0; transform: perspective(700px) rotateY(16deg) scale(.68) translateX(20%); }
+  to { opacity: .62; transform: perspective(700px) rotateY(16deg) scale(.8) translateX(8%); }
+}
+@keyframes carousel-enter-right {
+  from { opacity: 0; transform: perspective(700px) rotateY(-16deg) scale(.68) translateX(-20%); }
+  to { opacity: .62; transform: perspective(700px) rotateY(-16deg) scale(.8) translateX(-8%); }
+}
+@keyframes carousel-enter-center {
+  from { opacity: .75; transform: translateZ(0) scale(.94); }
+  to { opacity: 1; transform: translateZ(36px) scale(1.06); }
 }
 .model-card strong {
   display: block;
@@ -494,6 +517,9 @@ footer {
   .wordle-layout { grid-template-columns: 1fr; }
   .wordle-clues { max-width: 540px; margin: auto; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .model-card-left,.model-card-center,.model-card-right { animation: none; }
+}
 @media (max-width: 520px) {
   .shell { padding: 32px 14px 18px; }
   .topbar { padding: 0 16px; }
@@ -504,7 +530,6 @@ footer {
   .choice strong { font-size: 17px; }
   .model-carousel { grid-template-columns: minmax(0, .78fr) minmax(0, 1.1fr) minmax(0, .78fr); gap: 0; }
   .model-card { padding: 5px; }
-  .model-card-side { transform: scale(.82); }
   .model-card strong { font-size: 14px; }
   .panel { padding: 22px 16px; }
   .wordle-board { max-width: 100%; }
