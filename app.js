@@ -306,11 +306,13 @@
       if (modelFolders.length !== 3) throw new Error(`Expected three model folders in ${categoryPath.slice(0, -1)}.`);
       const models = modelFolders.map(folder => {
         const name = folder.path.slice(categoryPath.length);
-        const image = tree.find(file =>
+        const modelImages = tree.filter(file =>
           file.type === "blob" &&
           file.path.startsWith(`${folder.path}/`) &&
-          /^pic1\.[a-z0-9]+$/i.test(file.path.slice(folder.path.length + 1))
-        );
+          !file.path.slice(folder.path.length + 1).includes("/") &&
+          /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(file.path)
+        ).sort((a, b) => a.path.localeCompare(b.path));
+        const image = modelImages.find(file => /^pic1\./i.test(file.path.slice(folder.path.length + 1))) || modelImages[0];
         return {name, image: image ? rawImageUrl(image.path) : ""};
       });
       if (requestId !== modelRequest || page !== "models") return;

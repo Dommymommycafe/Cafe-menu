@@ -22,7 +22,7 @@ Open `index.html` in a browser, or publish the contents of this folder to the ro
 Change `moods`, `modelCategories`, `fightTypes`, `locations`, `collections`, and `menu` in `data.js`. Each menu entry is `[item name, collection name]`.
 
 ## Add or rename models
-For each model category, add or rename its three model folders under `assets/<category>/`. The site reads the folder names from the public GitHub repository, so those names appear as the choices. Put an image named `pic1.png`, `pic1.jpg`, `pic1.webp`, or another supported image format inside a model folder to show it on the card.
+For each model category, add or rename its three model folders under `assets/<category>/`. The site reads the folder names from the public GitHub repository, so those names appear as the choices. Put a supported image file in a model folder to show it on the card. The site prefers a file named `pic1.*`; otherwise, it uses the first supported image file by name (AVIF, BMP, GIF, JPG/JPEG, PNG, SVG, or WebP).
 
 Solve the six password clues to reveal `MOMMYY`, then enter that password to open the secret menu. This is a front-end demo only; the password is not secure, and payout does not process payments.
 
